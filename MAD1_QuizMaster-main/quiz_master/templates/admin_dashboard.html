@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}QUIZ_MASTER - Admin Dashboard{% endblock %}
+
+{% block head %}
+{{ super() }}
+<!-- Link to your admin CSS -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <header class="admin-header">
+        <div class="header-content">
+            <h1>QUIZ_MASTER Admin Panel</h1>
+            <div class="user-controls">
+                <span class="welcome-message">Welcome, {{ current_user.username }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <nav class="admin-sidebar">
+        <div class="sidebar-header">
+            <h3>Navigation</h3>
+        </div>
+        <ul class="admin-nav">
+            <li>
+                <a href="{{ url_for('admin_dashboard') }}" class="active">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('manage_quizzes') }}">
+                    <i class="fas fa-question-circle"></i> Manage Quizzes
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('manage_users') }}">
+                    <i class="fas fa-users"></i> Manage Users
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('view_results') }}">
+                    <i class="fas fa-chart-bar"></i> Quiz Results
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('create_quiz') }}">
+                    <i class="fas fa-plus-circle"></i> Create Quiz
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="admin-main">
+        <div class="dashboard-content">
+            <!-- Quick Stats Section -->
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-line"></i> Quick Statistics</h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-question-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Quizzes</h3>
+                            <p>{{ total_quizzes }}</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Active Users</h3>
+                            <p>{{ total_users }}</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Quiz Attempts</h3>
+                            <p>{{ total_attempts }}</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Avg. Score</h3>
+                            <p>{{ average_score }}%</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Activity Section -->
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-clock"></i> Recent Activity</h2>
+                </div>
+                <div class="activity-grid">
+                    <!-- Recent Quizzes -->
+                    <div class="activity-card">
+                        <h3>Recently Added Quizzes</h3>
+                        <ul class="activity-list">
+                            {% for quiz in recent_quizzes %}
+                            <li>
+                                <span class="activity-title">{{ quiz.title }}</span>
+                            </li>
+                            {% else %}
+                            <li class="no-activity">No recent quizzes</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    
+                    <!-- Recent Results -->
+                    <div class="activity-card">
+                        <h3>Recent Quiz Attempts</h3>
+                        <ul class="activity-list">
+                            {% for result in recent_scores %}
+                            <li>
+                                <span class="activity-user">{{ result.user.username }}</span>
+                                <span class="activity-detail">
+                                    scored {{ result.score }}/{{ result.total }} in {{ result.quiz.title }}
+                                </span>
+                                <span class="activity-date">{{ result.date_taken|datetimeformat }}</span>
+                            </li>
+                            {% else %}
+                            <li class="no-activity">No recent attempts</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quiz Management Section -->
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-tasks"></i> Quiz Management</h2>
+                    <a href="{{ url_for('create_quiz') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Create New Quiz
+                    </a>
+                </div>
+                
+                <div class="table-container">
+                    <table class="quiz-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Questions</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for quiz in quizzes %}
+                            <tr>
+                                <td>{{ quiz.id }}</td>
+                                <td>{{ quiz.title }}</td>
+                                <td>{{ quiz.description|truncate(50) }}</td>
+                                <td>{{ quiz.questions|length }}</td>
+                                <td class="action-buttons">
+                                    <a href="{{ url_for('edit_quiz', quiz_id=quiz.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <a href="{{ url_for('add_questions', quiz_id=quiz.id) }}" class="btn btn-sm btn-info">
+                                        <i class="fas fa-question"></i> Questions
+                                    </a>
+                                    <form action="{{ url_for('delete_quiz', quiz_id=quiz.id) }}" method="POST" class="inline-form">
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center no-quizzes">No quizzes found. Create your first quiz!</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ quiz.title }} - Quiz Master</title>
+    <!-- <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+            margin-top: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .question {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+        }
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 18px;
+            color: #2c3e50;
+        }
+        .options {
+            margin-left: 15px;
+        }
+        .option {
+            margin-bottom: 12px;
+            padding: 8px;
+            transition: background-color 0.2s;
+        }
+        .option:hover {
+            background-color: #e8f4fc;
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.1);
+        }
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.2s;
+        }
+        .submit-btn:hover {
+            background-color: #27ae60;
+        }
+        .progress-bar {
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>{{ quiz.title }}</h1>
+        <div class="progress-bar">
+            Total Questions: {{ quiz.questions|length }}
+        </div>
+        
+        <form id="quizForm" action="{{ url_for('submit_quiz', quiz_id=quiz.id) }}" method="POST">
+            {% for question in quiz.questions %}
+            <div class="question">
+                <div class="question-text">Question {{ loop.index }}: {{ question.content }}</div>
+                <div class="options">
+                    {% for option in question.options %}
+                    <div class="option">
+                        <input type="radio" 
+                               id="option_{{ option.id }}" 
+                               name="question_{{ question.id }}" 
+                               value="{{ option.id }}" 
+                               required>
+                        <label for="option_{{ option.id }}">{{ option.content }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+            
+            <button type="submit" class="submit-btn">Submit Quiz</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('quizForm').addEventListener('submit', function(e) {
+            // Validate all questions are answered
+            const questions = document.querySelectorAll('.question');
+            let allAnswered = true;
+            
+            questions.forEach(question => {
+                const radioButtons = question.querySelectorAll('input[type="radio"]');
+                const isAnswered = Array.from(radioButtons).some(radio => radio.checked);
+                
+                if (!isAnswered) {
+                    allAnswered = false;
+                    question.style.borderLeft = '4px solid #e74c3c';
+                } else {
+                    question.style.borderLeft = '4px solid #3498db';
+                }
+            });
+            
+            if (!allAnswered) {
+                e.preventDefault();
+                alert('Please answer all questions before submitting!');
+            }
+        });
+    </script>
+</body>
+</html>

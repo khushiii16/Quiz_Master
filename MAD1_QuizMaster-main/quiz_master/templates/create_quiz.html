@@ -1,0 +1,19 @@
+{% extends "admin_dashboard.html" %}
+
+{% block content %}
+<div class="quiz-form">
+    <h2>Create New Quiz</h2>
+    <form method="POST" action="{{ url_for('create_quiz') }}">
+        <div class="form-group">
+            <label for="title">Quiz Title</label>
+            <input type="text" class="form-control" id="title" name="title" required>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Quiz</button>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}
